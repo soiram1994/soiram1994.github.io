@@ -1,0 +1,21 @@
+---
+import Base from "../../layouts/Base.astro";
+import { formatDate, languages, postsIn, siteTitle, text } from "../../posts";
+export const getStaticPaths = () => languages.map((lang) => ({ params: { lang }, props: { lang } }));
+const { lang } = Astro.props;
+const posts = await postsIn(lang);
+---
+<Base lang={lang} description={text[lang].description} path="" available={languages}>
+  <h1>{siteTitle}</h1>
+  <p>{text[lang].description}</p>
+  {posts.length === 0 && <p>{text[lang].empty}</p>}
+  <ul class="posts">
+    {posts.map(({ entry, slug }) => (
+      <li>
+        <h2><a href={`/${lang}/${slug}/`}>{entry.data.title}</a></h2>
+        <time datetime={entry.data.date.toISOString()}>{formatDate(entry.data.date, lang)}</time>
+        <p>{entry.data.description}</p>
+      </li>
+    ))}
+  </ul>
+</Base>

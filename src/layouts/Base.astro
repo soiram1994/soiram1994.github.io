@@ -1,0 +1,50 @@
+---
+import "katex/dist/katex.min.css";
+import { languages, siteTitle, text, type Lang } from "../posts";
+interface Props { lang: Lang; title?: string; description: string; path: string; available: readonly Lang[] }
+const { lang, title, description, path, available } = Astro.props;
+const url = (l: Lang) => new URL(`/${l}/${path}`, Astro.site).href;
+const fullTitle = title ? `${title} · ${siteTitle}` : siteTitle;
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url(lang)} />
+    {available.map((l) => <link rel="alternate" hreflang={l} href={url(l)} />)}
+    <link rel="alternate" type="application/rss+xml" title={siteTitle} href={`/${lang}/rss.xml`} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="icon" href="data:," />
+    <meta property="og:title" content={title ?? siteTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url(lang)} />
+    <meta property="og:type" content={title ? "article" : "website"} />
+    <style is:global>
+      :root { color-scheme: light dark; }
+      body { max-width: 42rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; font: 1.1rem/1.65 Georgia, "Times New Roman", serif; }
+      header { display: flex; justify-content: space-between; margin-bottom: 3rem; }
+      header nav { display: flex; gap: 1rem; }
+      h1, h2, h3 { line-height: 1.25; }
+      time { opacity: 0.75; font-size: 0.95rem; }
+      ul.posts { list-style: none; padding: 0; }
+      pre, .katex-display { overflow-x: auto; }
+      pre { padding: 1rem; font-size: 0.9rem; }
+      img { max-width: 100%; height: auto; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href={`/${lang}/`}>{siteTitle}</a>
+      <nav>
+        {languages.filter((l) => l !== lang).map((l) => (
+          <a href={available.includes(l) ? `/${l}/${path}` : `/${l}/`} lang={l}>{text[l].name}</a>
+        ))}
+        <a href={`/${lang}/rss.xml`}>RSS</a>
+      </nav>
+    </header>
+    <main><slot /></main>
+  </body>
+</html>
